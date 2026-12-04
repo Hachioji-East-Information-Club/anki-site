@@ -83,6 +83,30 @@
 
     <p id="status" class="muted">読み込み中...</p>
     <section id="cards"></section>
+    
+<section id="study-panel" class="panel" hidden>
+  <h2>暗記モード</h2>
+  <p id="study-count" class="muted"></p>
+  <h3 id="study-question"></h3>
+
+  <div id="study-answer" class="answer"></div>
+
+  <button id="reveal-button" onclick="revealAnswer()">
+    答えを見る
+  </button>
+
+  <div id="study-rating" hidden>
+    <p>どのくらい覚えていた？</p>
+    <button onclick="rateAnswer('ばっちり')">ばっちり</button>
+    <button onclick="rateAnswer('不安')">不安</button>
+    <button onclick="rateAnswer('わかんない')">わかんない</button>
+  </div>
+
+  <button onclick="endStudy()" style="background:#777">
+    暗記モードを終了
+  </button>
+</section>
+
   </main>
 
   <script>
@@ -215,29 +239,32 @@ function showCategories() {
 }
 
 // 問題表示
+
+let studyCards = [];
+let studyIndex = 0;
+
+// 問題一覧と暗記開始ボタン
 function showCards() {
   const area = document.getElementById("cards");
   const keyword = document.getElementById("search").value.toLowerCase();
 
   area.replaceChildren();
+  document.getElementById("study-panel").hidden = true;
 
-  const filtered = allCards.filter(card => {
-    const categoryMatch =
-      card.category_id === currentCategoryId;
-
-    const keywordMatch =
-      card.question.toLowerCase().includes(keyword);
-
-    return categoryMatch && keywordMatch;
-  });
+  const filtered = allCards.filter(card =>
+    card.category_id === currentCategoryId &&
+    card.question.toLowerCase().includes(keyword)
+  );
 
   if (filtered.length === 0) {
-    const message = document.createElement("p");
-    message.className = "muted";
-    message.textContent = "このカテゴリにはまだ問題がありません。";
-    area.appendChild(message);
+    area.textContent = "このカテゴリにはまだ問題がありません。";
     return;
   }
+
+  const startButton = document.createElement("button");
+  startButton.textContent = `暗記モードを始める（${filtered.length}問）`;
+  startButton.addEventListener("click", () => startStudy(filtered));
+  area.appendChild(startButton);
 
   filtered.forEach(card => {
     const box = document.createElement("article");
@@ -265,6 +292,65 @@ function showCards() {
     area.appendChild(box);
   });
 }
+
+// 暗記モード開始
+function startStudy(cards) {
+  studyCards = [...cards];
+  studyIndex = 0;
+
+  document.getElementById("study-panel").hidden = false;
+  document.getElementById("study-panel").scrollIntoView({
+    behavior: "smooth"
+  });
+
+  showStudyQuestion();
+}
+
+// 問題を表示
+function showStudyQuestion() {
+  const card = studyCards[studyIndex];
+
+  document.getElementById("study-count").textContent =
+    `問題 ${studyIndex + 1} / ${studyCards.length}`;
+
+  document.getElementById("study-question").textContent =
+    card.question;
+
+  const answer = document.getElementById("study-answer");
+  answer.textContent = card.answer +
+    (card.explanation ? "\n\n解説：" + card.explanation : "");
+  answer.style.display = "none";
+
+  document.getElementById("reveal-button").hidden = false;
+  document.getElementById("study-rating").hidden = true;
+}
+
+function revealAnswer() {
+  document.getElementById("study-answer").style.display = "block";
+  document.getElementById("reveal-button").hidden = true;
+  document.getElementById("study-rating").hidden = false;
+}
+
+function rateAnswer(result) {
+  console.log("今回の回答：" + result);
+  studyIndex++;
+
+  if (studyIndex >= studyCards.length) {
+    alert("全問終了！おつかれさま！");
+    endStudy();
+    return;
+  }
+
+  showStudyQuestion();
+}
+
+function endStudy() {
+  document.getElementById("study-panel").hidden = true;
+  document.getElementById("cards").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
 
 // 検索
 document.getElementById("search")
