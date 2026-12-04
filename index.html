@@ -307,6 +307,46 @@ function showCards() {
   });
 }
 
+// 問題を登録
+async function addCard() {
+  const question = document.getElementById("new-question").value.trim();
+  const answer = document.getElementById("new-answer").value.trim();
+  const explanation = document.getElementById("new-explanation").value.trim();
+  const message = document.getElementById("add-message");
+
+  if (!currentCategoryId) {
+    message.textContent = "先にカテゴリを選択してください。";
+    return;
+  }
+
+  if (!question || !answer) {
+    message.textContent = "問題文と答えを入力してください。";
+    return;
+  }
+
+  message.textContent = "登録中...";
+
+  const { error } = await client.from("cards").insert({
+    category_id: currentCategoryId,
+    question: question,
+    answer: answer,
+    explanation: explanation || null
+  });
+
+  if (error) {
+    message.textContent = "登録エラー：" + error.message;
+    return;
+  }
+
+  message.textContent = "登録できました！";
+
+  document.getElementById("new-question").value = "";
+  document.getElementById("new-answer").value = "";
+  document.getElementById("new-explanation").value = "";
+
+  await loadData();
+}
+
 // 暗記モード開始
 function startStudy(cards) {
   studyCards = [...cards];
