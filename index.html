@@ -81,8 +81,22 @@
       <input id="search" type="search" placeholder="問題文で検索">
     </section>
 
-    <p id="status" class="muted">読み込み中...</p>
-    <section id="cards"></section>
+   <p id="status" class="muted">読み込み中...</p>
+
+<section class="panel">
+  <h2>問題を追加</h2>
+
+  <input id="new-question" placeholder="問題文を入力">
+
+  <textarea id="new-answer" placeholder="答えを入力"></textarea>
+
+  <textarea id="new-explanation" placeholder="解説（任意）"></textarea>
+
+  <button onclick="addCard()">問題を登録する</button>
+  <p id="add-message"></p>
+</section>
+
+<section id="cards"></section>
     
 <section id="study-panel" class="panel" hidden>
   <h2>暗記モード</h2>
