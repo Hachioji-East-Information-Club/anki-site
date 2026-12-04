@@ -119,10 +119,10 @@
         showCards();
         status.textContent = `${allCards.length} 件の問題を読み込みました。`;
       } catch (error) {
-        console.error(error);
-        status.textContent =
-          "読み込みに失敗しました。接続情報やRLS設定を確認してください。";
-      }
+  console.error(error);
+  status.textContent =
+    "エラー：" + error.message;
+}
     }
 
     function showCategories() {
