@@ -337,6 +337,82 @@
         padding: 24px;
       }
     }
+    /* 問題一覧 */
+.list-search {
+  margin: 16px 0 22px;
+}
+
+.list-search input {
+  border: 2px solid #e4dcf5;
+  background: #fbfaff;
+}
+
+.list-category-button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 58px;
+  margin: 9px 0;
+  padding: 14px 16px;
+  background: var(--purple-soft);
+  color: #6847a5;
+  text-align: left;
+}
+
+.list-category-button span:last-child {
+  font-size: 13px;
+  opacity: .75;
+}
+
+.problem-item {
+  margin: 12px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+}
+
+.problem-question {
+  width: 100%;
+  padding: 5px 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.problem-question::after {
+  content: " ＋";
+  float: right;
+  color: var(--purple);
+}
+
+.problem-item.open .problem-question::after {
+  content: " －";
+}
+
+.problem-answer {
+  display: none;
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 11px;
+  background: var(--purple-soft);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.problem-item.open .problem-answer {
+  display: block;
+}
+
+.problem-category-name {
+  margin-bottom: 8px;
+  color: var(--purple);
+  font-size: 12px;
+  font-weight: 700;
+}
   </style>
 </head>
 
@@ -473,26 +549,34 @@
     </section>
 
     <!-- 問題一覧画面 -->
-    <section id="list-screen" class="panel" hidden>
+<section id="list-screen" class="panel" hidden>
 
-      <button class="secondary back-button"
-        onclick="goHome()">← ホームに戻る</button>
+  <button class="secondary back-button"
+    onclick="goHome()">← ホームに戻る</button>
 
-      <span class="section-kicker"
-        style="background:var(--purple-soft);color:var(--purple)">
-        問題一覧
-      </span>
+  <span class="section-kicker"
+    style="background:var(--purple-soft);color:var(--purple)">
+    問題一覧
+  </span>
 
-      <h2 class="screen-title">問題一覧</h2>
+  <h2 class="screen-title">問題一覧</h2>
 
-      <div class="empty-state">
-        <div style="font-size:38px;margin-bottom:8px">📚</div>
-        <strong>問題一覧は準備中です</strong><br>
-        次の段階で、カテゴリごとに問題を見られるようにする予定です。
-      </div>
+  <!-- 検索欄 -->
+  <div class="list-search">
+    <input
+      id="list-search-input"
+      type="search"
+      placeholder="🔍 問題文・答えから検索..."
+      oninput="searchProblems()">
+  </div>
 
-    </section>
+  <!-- カテゴリの場所 -->
+  <div id="list-breadcrumb" class="breadcrumb"></div>
 
+  <!-- カテゴリ・問題の表示場所 -->
+  <div id="list-content"></div>
+
+</section>
     <!-- 暗記モード画面 -->
     <section id="study-screen" class="panel" hidden>
 
@@ -940,10 +1024,270 @@ const SUPABASE_KEY = "sb_publishable_6Kz4zQLc1UfvXq3SvL3GXw_WRKKVSwL";
       showCategoryPicker();
     }
 
-    // 問題一覧
-    function openProblemList() {
-      showScreen("list-screen");
+   // 問題一覧で現在開いているカテゴリ
+let listCategoryId = null;
+
+
+// 問題一覧を開く
+function openProblemList() {
+  listCategoryId = null;
+
+  document.getElementById("list-search-input").value = "";
+
+  showScreen("list-screen");
+  renderProblemList();
+}
+
+
+// カテゴリの階層を取得
+function getCategoryPath(categoryId) {
+  const path = [];
+
+  let current = allCategories.find(
+    c => c.id === categoryId
+  );
+
+  while (current) {
+    path.unshift(current.name);
+
+    current = allCategories.find(
+      c => c.id === current.parent_id
+    );
+  }
+
+  return path.join(" / ");
+}
+
+
+// 問題一覧を表示
+function renderProblemList() {
+  const content = document.getElementById("list-content");
+  const breadcrumb = document.getElementById("list-breadcrumb");
+
+  content.replaceChildren();
+  breadcrumb.replaceChildren();
+
+  const searchText =
+    document.getElementById("list-search-input")
+      .value.trim().toLowerCase();
+
+  // 検索中
+  if (searchText) {
+    renderSearchResults(searchText);
+    return;
+  }
+
+  // トップへのボタン
+  const rootButton = document.createElement("button");
+  rootButton.textContent = "トップ";
+
+  rootButton.addEventListener("click", () => {
+    listCategoryId = null;
+    renderProblemList();
+  });
+
+  breadcrumb.appendChild(rootButton);
+
+  // 現在の階層を表示
+  const path = [];
+  let current = allCategories.find(
+    c => c.id === listCategoryId
+  );
+
+  while (current) {
+    path.unshift(current);
+
+    current = allCategories.find(
+      c => c.id === current.parent_id
+    );
+  }
+
+  path.forEach(category => {
+    const separator = document.createTextNode(" / ");
+    const button = document.createElement("button");
+
+    button.textContent = category.name;
+
+    button.addEventListener("click", () => {
+      listCategoryId = category.id;
+      renderProblemList();
+    });
+
+    breadcrumb.append(separator, button);
+  });
+
+  // 一つ上に戻る
+  if (listCategoryId !== null) {
+    const backButton = document.createElement("button");
+
+    backButton.className = "secondary";
+    backButton.textContent = "← ひとつ上に戻る";
+
+    backButton.addEventListener("click", () => {
+      const selected = allCategories.find(
+        c => c.id === listCategoryId
+      );
+
+      listCategoryId = selected
+        ? selected.parent_id
+        : null;
+
+      renderProblemList();
+    });
+
+    content.appendChild(backButton);
+  }
+
+  // カテゴリ一覧
+  const children = getChildren(listCategoryId);
+
+  children.forEach(category => {
+    const button = document.createElement("button");
+
+    button.className = "list-category-button";
+
+    const name = document.createElement("span");
+    name.textContent = "📁 " + category.name;
+
+    const arrow = document.createElement("span");
+    arrow.textContent = "›";
+
+    button.append(name, arrow);
+
+    button.addEventListener("click", () => {
+      listCategoryId = category.id;
+      renderProblemList();
+    });
+
+    content.appendChild(button);
+  });
+
+  // このカテゴリに登録されている問題
+  if (listCategoryId !== null) {
+    const cards = allCards.filter(
+      card => card.category_id === listCategoryId
+    );
+
+    const heading = document.createElement("h3");
+    heading.textContent =
+      `このカテゴリの問題（${cards.length}問）`;
+
+    heading.style.marginTop = "24px";
+
+    content.appendChild(heading);
+
+    if (cards.length === 0) {
+      const message = document.createElement("p");
+      message.className = "empty-state";
+      message.textContent = "このカテゴリにはまだ問題がありません。";
+
+      content.appendChild(message);
+    } else {
+      cards.forEach(card => {
+        content.appendChild(createProblemElement(card));
+      });
     }
+  }
+
+  // カテゴリが一つもない場合
+  if (listCategoryId === null && children.length === 0) {
+    const message = document.createElement("p");
+    message.className = "empty-state";
+    message.textContent = "カテゴリがまだ登録されていません。";
+
+    content.appendChild(message);
+  }
+}
+
+
+// 検索
+function searchProblems() {
+  renderProblemList();
+}
+
+
+// 検索結果を表示
+function renderSearchResults(searchText) {
+  const content = document.getElementById("list-content");
+
+  const results = allCards.filter(card => {
+    const question = (card.question || "").toLowerCase();
+    const answer = (card.answer || "").toLowerCase();
+    const explanation = (card.explanation || "").toLowerCase();
+
+    return (
+      question.includes(searchText) ||
+      answer.includes(searchText) ||
+      explanation.includes(searchText)
+    );
+  });
+
+  const heading = document.createElement("h3");
+  heading.textContent = `検索結果（${results.length}件）`;
+
+  content.appendChild(heading);
+
+  if (results.length === 0) {
+    const message = document.createElement("p");
+
+    message.className = "empty-state";
+    message.textContent = "一致する問題が見つかりませんでした。";
+
+    content.appendChild(message);
+    return;
+  }
+
+  results.forEach(card => {
+    const categoryName = getCategoryPath(card.category_id);
+
+    content.appendChild(
+      createProblemElement(card, categoryName)
+    );
+  });
+}
+
+
+// 問題カードを作成
+function createProblemElement(card, categoryName = "") {
+  const item = document.createElement("div");
+  item.className = "problem-item";
+
+  // カテゴリ名
+  if (categoryName) {
+    const category = document.createElement("div");
+
+    category.className = "problem-category-name";
+    category.textContent = categoryName;
+
+    item.appendChild(category);
+  }
+
+  // 問題文
+  const question = document.createElement("button");
+
+  question.className = "problem-question";
+  question.textContent = card.question;
+
+  // 答え・解説
+  const answer = document.createElement("div");
+
+  answer.className = "problem-answer";
+
+  answer.textContent =
+    "答え：\n" + card.answer +
+    (card.explanation
+      ? "\n\n解説：\n" + card.explanation
+      : "");
+
+  // クリックで開閉
+  question.addEventListener("click", () => {
+    item.classList.toggle("open");
+  });
+
+  item.append(question, answer);
+
+  return item;
+}
 
     // 起動
     loadData();
