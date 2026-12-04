@@ -489,13 +489,25 @@
 
         <p id="selected-category-name"></p>
 
-        <div id="study-choice" hidden>
-          <p class="muted" id="study-card-count"></p>
-          <button class="full"
-            onclick="beginStudyFromCategory()">
-            このカテゴリで暗記する
-          </button>
-        </div>
+       <div id="study-choice" hidden>
+  <p class="muted" id="study-card-count"></p>
+
+  <p style="font-weight:700;margin:16px 0 8px">
+    出題範囲を選ぼう
+  </p>
+
+  <button class="full" onclick="beginStudyFromCategory('all')">
+    📚 全部
+  </button>
+
+  <button class="full" onclick="beginStudyFromCategory('again')">
+    🔴 わかんないだけ
+  </button>
+
+  <button class="full" onclick="beginStudyFromCategory('review')">
+    🟡 わかんない＋不安
+  </button>
+</div>
 
         <div id="add-choice" hidden>
           <button class="full green-button"
