@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -6,413 +5,948 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>みんなの暗記帳</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
+    :root {
+      --ink: #25324a;
+      --muted: #77839a;
+      --bg: #f4f6fb;
+      --blue: #5267d8;
+      --blue-soft: #edf0ff;
+      --green: #239b79;
+      --green-soft: #e8f7f1;
+      --purple: #8660c9;
+      --purple-soft: #f2edfc;
+      --line: #e5e9f2;
+      --shadow: 0 8px 24px rgba(36, 50, 74, .07);
+    }
+
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
     body {
       margin: 0;
+      background: var(--bg);
+      color: var(--ink);
       font-family: system-ui, sans-serif;
-      background: #f5f7fb;
-      color: #263248;
     }
+
     header {
-      background: #5267d8;
+      padding: 30px 18px 28px;
       color: white;
-      padding: 32px 20px;
       text-align: center;
+      background: linear-gradient(135deg, #5267d8, #7485e8);
     }
-    header h1 { margin: 0 0 8px; }
-    header p { margin: 0; opacity: .9; }
+
+    header h1 {
+      margin: 0 0 7px;
+      font-size: 28px;
+    }
+
+    header p {
+      margin: 0;
+      opacity: .92;
+      font-size: 14px;
+    }
+
     main {
-      width: min(900px, 92%);
-      margin: 28px auto;
+      width: min(680px, 92%);
+      margin: 24px auto 48px;
     }
+
+    .screen-title {
+      margin: 0 0 7px;
+      font-size: 23px;
+    }
+
+    .screen-description {
+      margin: 0 0 20px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
     .panel, .card {
       background: white;
-      border-radius: 14px;
+      border: 1px solid rgba(224, 229, 240, .8);
+      border-radius: 18px;
       padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 3px 14px #2632480d;
+      margin-bottom: 15px;
+      box-shadow: var(--shadow);
     }
-    select, input {
+
+    .home-menu {
+      display: grid;
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .menu-button {
+      display: flex;
+      align-items: center;
+      gap: 16px;
       width: 100%;
-      padding: 12px;
-      border: 1px solid #d9deeb;
-      border-radius: 9px;
-      font-size: 16px;
-      background: white;
+      min-height: 112px;
+      padding: 20px;
+      border: 0;
+      border-radius: 19px;
+      color: white;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(40, 54, 90, .12);
     }
-    .question { font-weight: 700; font-size: 18px; }
+
+    .menu-button.blue {
+      background: linear-gradient(135deg, #5267d8, #7183e9);
+    }
+
+    .menu-button.green {
+      background: linear-gradient(135deg, #239b79, #48b99a);
+    }
+
+    .menu-button.purple {
+      background: linear-gradient(135deg, #8060c5, #a080dc);
+    }
+
+    .menu-icon {
+      display: grid;
+      place-items: center;
+      flex: 0 0 58px;
+      width: 58px;
+      height: 58px;
+      border-radius: 17px;
+      background: rgba(255,255,255,.18);
+      font-size: 28px;
+    }
+
+    .menu-copy { flex: 1; }
+
+    .menu-copy strong {
+      display: block;
+      font-size: 19px;
+      margin-bottom: 5px;
+    }
+
+    .menu-copy small {
+      display: block;
+      font-size: 13px;
+      opacity: .9;
+    }
+
+    .menu-arrow {
+      font-size: 25px;
+      opacity: .85;
+    }
+
+    button {
+      min-height: 44px;
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--blue);
+      color: white;
+      font-size: 15px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: #edf0f6;
+      color: #4d5a70;
+    }
+
+    button.green-button {
+      background: var(--green);
+    }
+
+    button.full {
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    .back-button {
+      margin-bottom: 16px;
+    }
+
+    .muted { color: var(--muted); }
+
+    .status {
+      margin: 14px 2px;
+      font-size: 13px;
+    }
+
+    .breadcrumb {
+      margin: 12px 0 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .breadcrumb button {
+      min-height: 30px;
+      padding: 4px 9px;
+      margin: 2px;
+      font-size: 13px;
+      background: #edf0f6;
+      color: #4d5a70;
+    }
+
+    .category-button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      min-height: 56px;
+      margin: 9px 0 0;
+      padding: 13px 15px;
+      text-align: left;
+      background: #f4f6ff;
+      color: #394b9c;
+      border: 1px solid #e4e8ff;
+    }
+
+    .category-button span:last-child {
+      font-size: 20px;
+      opacity: .65;
+    }
+
+    .choice-box {
+      margin-top: 20px;
+      padding: 17px;
+      border-radius: 14px;
+      background: #f7f8fc;
+      border: 1px solid var(--line);
+    }
+
+    .choice-box p {
+      margin: 0 0 8px;
+      font-weight: 700;
+    }
+
+    .field-label {
+      display: block;
+      margin: 16px 0 7px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    input, textarea {
+      display: block;
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid #dce2ed;
+      border-radius: 11px;
+      background: white;
+      color: var(--ink);
+      font: inherit;
+      font-size: 16px;
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: #8796ed;
+      box-shadow: 0 0 0 3px #5267d81a;
+    }
+
+    textarea {
+      min-height: 105px;
+      resize: vertical;
+    }
+
     .answer {
       display: none;
       margin-top: 14px;
-      padding: 14px;
-      background: #f0f3ff;
-      border-radius: 9px;
+      padding: 15px;
+      border-radius: 12px;
+      background: var(--blue-soft);
       white-space: pre-wrap;
+      line-height: 1.7;
     }
-    button {
+
+    .study-count {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0 0 12px;
+    }
+
+    .study-question {
+      margin: 12px 0 20px;
+      font-size: 21px;
+      line-height: 1.6;
+    }
+
+    .rating-buttons {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
       margin-top: 12px;
-      padding: 10px 16px;
-      border: 0;
-      border-radius: 9px;
-      background: #5267d8;
-      color: white;
-      font-size: 15px;
-      cursor: pointer;
     }
-    .muted { color: #788397; }
-    #status { margin: 12px 0; }
+
+    .rating-buttons button {
+      margin: 0;
+      min-height: 50px;
+    }
+
+    .rating-buttons .good { background: #239b79; }
+    .rating-buttons .unsure { background: #d69a32; }
+    .rating-buttons .again { background: #d56b70; }
+
+    .message {
+      min-height: 22px;
+      margin: 12px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      padding: 22px 12px;
+      text-align: center;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .section-kicker {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .section-kicker.green {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    @media (min-width: 560px) {
+      main { margin-top: 32px; }
+
+      .rating-buttons {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .panel, .card {
+        padding: 24px;
+      }
+    }
   </style>
 </head>
+
 <body>
+
   <header>
     <h1>みんなの暗記帳</h1>
     <p>みんなで作る、みんなの学習ノート。</p>
   </header>
 
   <main>
-   <section class="panel">
-  <h2>カテゴリ</h2>
-  <div id="breadcrumb" class="muted"></div>
-  <div id="category-list"></div>
-</section>
-    <section class="panel">
-      <h2>問題を探す</h2>
-      <input id="search" type="search" placeholder="問題文で検索">
+
+    <p id="status" class="status muted">読み込み中...</p>
+
+    <!-- ホーム画面 -->
+    <section id="home-screen">
+      <div class="home-menu">
+
+        <button class="menu-button blue"
+          onclick="openCategoryPicker('study')">
+          <span class="menu-icon">🧠</span>
+          <span class="menu-copy">
+            <strong>暗記モード</strong>
+            <small>カテゴリを選んで学習しよう</small>
+          </span>
+          <span class="menu-arrow">›</span>
+        </button>
+
+        <button class="menu-button green"
+          onclick="openCategoryPicker('add')">
+          <span class="menu-icon">✏️</span>
+          <span class="menu-copy">
+            <strong>問題を追加</strong>
+            <small>みんなの問題を登録しよう</small>
+          </span>
+          <span class="menu-arrow">›</span>
+        </button>
+
+        <button class="menu-button purple"
+          onclick="openProblemList()">
+          <span class="menu-icon">📚</span>
+          <span class="menu-copy">
+            <strong>問題一覧</strong>
+            <small>カテゴリごとの問題を確認</small>
+          </span>
+          <span class="menu-arrow">›</span>
+        </button>
+
+      </div>
     </section>
 
-   <p id="status" class="muted">読み込み中...</p>
+    <!-- カテゴリ選択画面 -->
+    <section id="category-screen" class="panel" hidden>
 
-<section class="panel">
-  <h2>問題を追加</h2>
+      <button class="secondary back-button"
+        onclick="goHome()">← ホームに戻る</button>
 
-  <input id="new-question" placeholder="問題文を入力">
+      <span id="picker-kicker" class="section-kicker">
+        カテゴリ選択
+      </span>
 
-  <textarea id="new-answer" placeholder="答えを入力"></textarea>
+      <h2 id="picker-title" class="screen-title">
+        カテゴリを選ぼう
+      </h2>
 
-  <textarea id="new-explanation" placeholder="解説（任意）"></textarea>
+      <p id="picker-description" class="screen-description">
+        学習したいカテゴリを選択してください。
+      </p>
 
-  <button onclick="addCard()">問題を登録する</button>
-  <p id="add-message"></p>
-</section>
+      <div id="breadcrumb" class="breadcrumb"></div>
+      <div id="category-list"></div>
 
-<section id="cards"></section>
-    
-<section id="study-panel" class="panel" hidden>
-  <h2>暗記モード</h2>
-  <p id="study-count" class="muted"></p>
-  <h3 id="study-question"></h3>
+      <div id="category-choice" class="choice-box" hidden>
 
-  <div id="study-answer" class="answer"></div>
+        <p id="selected-category-name"></p>
 
-  <button id="reveal-button" onclick="revealAnswer()">
-    答えを見る
-  </button>
+        <div id="study-choice" hidden>
+          <p class="muted" id="study-card-count"></p>
+          <button class="full"
+            onclick="beginStudyFromCategory()">
+            このカテゴリで暗記する
+          </button>
+        </div>
 
-  <div id="study-rating" hidden>
-    <p>どのくらい覚えていた？</p>
-    <button onclick="rateAnswer('ばっちり')">ばっちり</button>
-    <button onclick="rateAnswer('不安')">不安</button>
-    <button onclick="rateAnswer('わかんない')">わかんない</button>
-  </div>
+        <div id="add-choice" hidden>
+          <button class="full green-button"
+            onclick="showAddForm()">
+            このカテゴリに問題を追加する
+          </button>
+        </div>
 
-  <button onclick="endStudy()" style="background:#777">
-    暗記モードを終了
-  </button>
-</section>
+      </div>
+    </section>
+
+    <!-- 問題追加画面 -->
+    <section id="add-screen" class="panel" hidden>
+
+      <button class="secondary back-button"
+        onclick="backToCategoryPicker()">
+        ← カテゴリ選択に戻る
+      </button>
+
+      <span class="section-kicker green">問題を追加</span>
+
+      <h2 class="screen-title">新しい問題を登録</h2>
+
+      <p class="screen-description" id="add-category-name"></p>
+
+      <label class="field-label" for="new-question">問題文</label>
+      <textarea id="new-question"
+        placeholder="問題文を入力"></textarea>
+
+      <label class="field-label" for="new-answer">答え</label>
+      <textarea id="new-answer"
+        placeholder="答えを入力"></textarea>
+
+      <label class="field-label" for="new-explanation">
+        解説（任意）
+      </label>
+      <textarea id="new-explanation"
+        placeholder="補足や解説があれば入力"></textarea>
+
+      <button class="full green-button"
+        id="add-button"
+        onclick="addCard()">
+        問題を登録する
+      </button>
+
+      <p id="add-message" class="message"></p>
+
+      <button class="secondary full"
+        onclick="goHome()">ホームに戻る</button>
+
+    </section>
+
+    <!-- 問題一覧画面 -->
+    <section id="list-screen" class="panel" hidden>
+
+      <button class="secondary back-button"
+        onclick="goHome()">← ホームに戻る</button>
+
+      <span class="section-kicker"
+        style="background:var(--purple-soft);color:var(--purple)">
+        問題一覧
+      </span>
+
+      <h2 class="screen-title">問題一覧</h2>
+
+      <div class="empty-state">
+        <div style="font-size:38px;margin-bottom:8px">📚</div>
+        <strong>問題一覧は準備中です</strong><br>
+        次の段階で、カテゴリごとに問題を見られるようにする予定です。
+      </div>
+
+    </section>
+
+    <!-- 暗記モード画面 -->
+    <section id="study-screen" class="panel" hidden>
+
+      <button class="secondary back-button"
+        onclick="endStudy()">← 暗記を終了</button>
+
+      <span class="section-kicker">暗記モード</span>
+
+      <p id="study-count" class="study-count"></p>
+
+      <h2 id="study-question" class="study-question"></h2>
+
+      <div id="study-answer" class="answer"></div>
+
+      <button id="reveal-button" class="full"
+        onclick="revealAnswer()">答えを見る</button>
+
+      <div id="study-rating" hidden>
+
+        <p style="font-weight:700;margin:18px 0 8px">
+          どのくらい覚えていた？
+        </p>
+
+        <div class="rating-buttons">
+          <button class="good"
+            onclick="rateAnswer('ばっちり')">
+            ✓ ばっちり
+          </button>
+
+          <button class="unsure"
+            onclick="rateAnswer('不安')">
+            △ 不安
+          </button>
+
+          <button class="again"
+            onclick="rateAnswer('わかんない')">
+            ↻ わかんない
+          </button>
+        </div>
+
+      </div>
+    </section>
 
   </main>
 
   <script>
-    // Supabaseの接続情報を入力する
-    const SUPABASE_URL = "https://vjfsbjljreidtpywlblb.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_6Kz4zQLc1UfvXq3SvL3GXw_WRKKVSwL";
 
-const client = supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+    // Supabaseの接続情報を入力
+    // Secret / service_role のキーは絶対に使わないこと
+    const SUPABASE_URL = "ここに今までのSUPABASE_URLを貼る";
+    const SUPABASE_KEY = "ここに今までのSUPABASE_KEYを貼る";
 
-let allCards = [];
-let allCategories = [];
-let currentCategoryId = null;
+    const client = supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
 
-// データ読み込み
-async function loadData() {
-  const status = document.getElementById("status");
+    let allCards = [];
+    let allCategories = [];
+    let currentCategoryId = null;
+    let pickerPurpose = "study";
+    let studyCards = [];
+    let studyIndex = 0;
 
-  try {
-    const [categoryResult, cardResult] = await Promise.all([
-      client.from("categories").select("id, name, parent_id"),
-      client.from("cards").select("id, category_id, question, answer, explanation")
-    ]);
+    const screens = [
+      "home-screen",
+      "category-screen",
+      "add-screen",
+      "list-screen",
+      "study-screen"
+    ];
 
-    if (categoryResult.error) throw categoryResult.error;
-    if (cardResult.error) throw cardResult.error;
+    // 画面切り替え
+    function showScreen(screenId) {
+      screens.forEach(id => {
+        document.getElementById(id).hidden = id !== screenId;
+      });
 
-    allCategories = categoryResult.data;
-    allCards = cardResult.data;
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    }
 
-    showCategories();
-    showCards();
+    // ホームに戻る
+    function goHome() {
+      currentCategoryId = null;
+      showScreen("home-screen");
+    }
 
-    status.textContent = `${allCards.length} 件の問題を読み込みました。`;
-  } catch (error) {
-    console.error(error);
-    status.textContent = "エラー：" + error.message;
-  }
-}
+    // データ読み込み
+    async function loadData() {
+      const status = document.getElementById("status");
 
-// 子カテゴリを取得
-function getChildren(parentId) {
-  return allCategories.filter(category =>
-    category.parent_id === parentId
-  );
-}
+      try {
+        const [categoryResult, cardResult] = await Promise.all([
+          client.from("categories").select("id, name, parent_id"),
+          client.from("cards").select(
+            "id, category_id, question, answer, explanation"
+          )
+        ]);
 
-// カテゴリ表示
-function showCategories() {
-  const area = document.getElementById("category-list");
-  const breadcrumb = document.getElementById("breadcrumb");
+        if (categoryResult.error) throw categoryResult.error;
+        if (cardResult.error) throw cardResult.error;
 
-  area.replaceChildren();
-  breadcrumb.replaceChildren();
+        allCategories = categoryResult.data || [];
+        allCards = cardResult.data || [];
 
-  // 現在地を表示
-  const path = [];
-  let current = allCategories.find(c => c.id === currentCategoryId);
+        status.textContent =
+          `${allCards.length} 件の問題を読み込みました。`;
 
-  while (current) {
-    path.unshift(current);
-    current = allCategories.find(c => c.id === current.parent_id);
-  }
+      } catch (error) {
+        console.error(error);
+        status.textContent = "読み込みエラー：" + error.message;
+      }
+    }
 
-  const rootButton = document.createElement("button");
-  rootButton.textContent = "トップ";
-  rootButton.addEventListener("click", () => {
-    currentCategoryId = null;
-    showCategories();
-    showCards();
-  });
-  breadcrumb.appendChild(rootButton);
+    // 子カテゴリを取得
+    function getChildren(parentId) {
+      return allCategories
+        .filter(category => category.parent_id === parentId)
+        .sort((a, b) => a.name.localeCompare(b.name, "ja"));
+    }
 
-  path.forEach(category => {
-    const separator = document.createTextNode(" / ");
-    const button = document.createElement("button");
-    button.textContent = category.name;
-    button.addEventListener("click", () => {
-      currentCategoryId = category.id;
-      showCategories();
-      showCards();
-    });
-    breadcrumb.append(separator, button);
-  });
+    // カテゴリ選択を開く
+    function openCategoryPicker(purpose) {
+      pickerPurpose = purpose;
+      currentCategoryId = null;
 
-  // 一つ上に戻る
-  if (currentCategoryId !== null) {
-    const backButton = document.createElement("button");
-    backButton.textContent = "← 戻る";
-    backButton.addEventListener("click", () => {
-      const current = allCategories.find(
+      const isStudy = purpose === "study";
+
+      document.getElementById("picker-kicker").textContent =
+        isStudy ? "暗記モード" : "問題を追加";
+
+      document.getElementById("picker-kicker").className =
+        isStudy ? "section-kicker" : "section-kicker green";
+
+      document.getElementById("picker-title").textContent =
+        isStudy
+          ? "学習するカテゴリを選ぼう"
+          : "追加するカテゴリを選ぼう";
+
+      document.getElementById("picker-description").textContent =
+        isStudy
+          ? "カテゴリを選ぶと、その中の問題を暗記できます。"
+          : "問題を登録したいカテゴリを選択してください。";
+
+      document.getElementById("category-choice").hidden = true;
+      document.getElementById("add-choice").hidden = true;
+      document.getElementById("study-choice").hidden = true;
+
+      showCategoryPicker();
+      showScreen("category-screen");
+    }
+
+    // カテゴリ表示
+    function showCategoryPicker() {
+      const area = document.getElementById("category-list");
+      const breadcrumb = document.getElementById("breadcrumb");
+
+      area.replaceChildren();
+      breadcrumb.replaceChildren();
+
+      // トップへのボタン
+      const rootButton = document.createElement("button");
+      rootButton.textContent = "トップ";
+
+      rootButton.addEventListener("click", () => {
+        currentCategoryId = null;
+        showCategoryPicker();
+      });
+
+      breadcrumb.appendChild(rootButton);
+
+      // 現在地を表示
+      const path = [];
+      let current = allCategories.find(
         c => c.id === currentCategoryId
       );
-      currentCategoryId = current ? current.parent_id : null;
-      showCategories();
-      showCards();
-    });
-    area.appendChild(backButton);
-  }
 
-  // 現在の階層のカテゴリだけ表示
-  const children = getChildren(currentCategoryId);
+      while (current) {
+        path.unshift(current);
+        current = allCategories.find(
+          c => c.id === current.parent_id
+        );
+      }
 
-  if (children.length === 0) {
-    const message = document.createElement("p");
-    message.className = "muted";
-    message.textContent = "この階層にカテゴリはありません。";
-    area.appendChild(message);
-    return;
-  }
+      path.forEach(category => {
+        const separator = document.createTextNode(" / ");
+        const button = document.createElement("button");
 
-  children.forEach(category => {
-    const button = document.createElement("button");
-    button.textContent = "📁 " + category.name + "  ›";
-    button.style.display = "block";
-    button.style.width = "100%";
-    button.style.textAlign = "left";
-    button.style.marginTop = "10px";
+        button.textContent = category.name;
 
-    button.addEventListener("click", () => {
-      currentCategoryId = category.id;
-      showCategories();
-      showCards();
-    });
+        button.addEventListener("click", () => {
+          currentCategoryId = category.id;
+          showCategoryPicker();
+        });
 
-    area.appendChild(button);
-  });
-}
+        breadcrumb.append(separator, button);
+      });
 
-// 問題表示
+      // 一つ上に戻る
+      if (currentCategoryId !== null) {
+        const backButton = document.createElement("button");
 
-let studyCards = [];
-let studyIndex = 0;
+        backButton.className = "secondary";
+        backButton.textContent = "← ひとつ上に戻る";
 
-// 問題一覧と暗記開始ボタン
-function showCards() {
-  const area = document.getElementById("cards");
-  const keyword = document.getElementById("search").value.toLowerCase();
+        backButton.addEventListener("click", () => {
+          const selected = allCategories.find(
+            c => c.id === currentCategoryId
+          );
 
-  area.replaceChildren();
-  document.getElementById("study-panel").hidden = true;
+          currentCategoryId = selected
+            ? selected.parent_id
+            : null;
 
-  const filtered = allCards.filter(card =>
-    card.category_id === currentCategoryId &&
-    card.question.toLowerCase().includes(keyword)
-  );
+          showCategoryPicker();
+        });
 
-  if (filtered.length === 0) {
-    area.textContent = "このカテゴリにはまだ問題がありません。";
-    return;
-  }
+        area.appendChild(backButton);
+      }
 
-  const startButton = document.createElement("button");
-  startButton.textContent = `暗記モードを始める（${filtered.length}問）`;
-  startButton.addEventListener("click", () => startStudy(filtered));
-  area.appendChild(startButton);
+      // 子カテゴリを表示
+      const children = getChildren(currentCategoryId);
 
-  filtered.forEach(card => {
-    const box = document.createElement("article");
-    box.className = "card";
+      if (children.length === 0) {
+        const message = document.createElement("p");
 
-    const question = document.createElement("div");
-    question.className = "question";
-    question.textContent = card.question;
+        message.className = "muted";
+        message.textContent =
+          currentCategoryId === null
+            ? "カテゴリがまだ登録されていません。"
+            : "この下にカテゴリはありません。";
 
-    const answer = document.createElement("div");
-    answer.className = "answer";
-    answer.textContent = card.answer +
-      (card.explanation ? "\n\n解説：" + card.explanation : "");
+        area.appendChild(message);
 
-    const button = document.createElement("button");
-    button.textContent = "答えを見る";
+      } else {
+        children.forEach(category => {
+          const button = document.createElement("button");
 
-    button.addEventListener("click", () => {
-      const opening = answer.style.display !== "block";
-      answer.style.display = opening ? "block" : "none";
-      button.textContent = opening ? "答えを隠す" : "答えを見る";
-    });
+          button.className = "category-button";
 
-    box.append(question, button, answer);
-    area.appendChild(box);
-  });
-}
+          const name = document.createElement("span");
+          name.textContent = "📁 " + category.name;
 
-// 問題を登録
-async function addCard() {
-  const question = document.getElementById("new-question").value.trim();
-  const answer = document.getElementById("new-answer").value.trim();
-  const explanation = document.getElementById("new-explanation").value.trim();
-  const message = document.getElementById("add-message");
+          const arrow = document.createElement("span");
+          arrow.textContent = "›";
 
-  if (!currentCategoryId) {
-    message.textContent = "先にカテゴリを選択してください。";
-    return;
-  }
+          button.append(name, arrow);
 
-  if (!question || !answer) {
-    message.textContent = "問題文と答えを入力してください。";
-    return;
-  }
+          button.addEventListener("click", () => {
+            currentCategoryId = category.id;
+            showCategoryPicker();
+          });
 
-  message.textContent = "登録中...";
+          area.appendChild(button);
+        });
+      }
 
-  const { error } = await client.from("cards").insert({
-    category_id: currentCategoryId,
-    question: question,
-    answer: answer,
-    explanation: explanation || null
-  });
+      // 選択したカテゴリの操作ボタン
+      const choice = document.getElementById("category-choice");
+      const studyChoice = document.getElementById("study-choice");
+      const addChoice = document.getElementById("add-choice");
 
-  if (error) {
-    message.textContent = "登録エラー：" + error.message;
-    return;
-  }
+      choice.hidden = currentCategoryId === null;
 
-  message.textContent = "登録できました！";
+      studyChoice.hidden =
+        pickerPurpose !== "study" || currentCategoryId === null;
 
-  document.getElementById("new-question").value = "";
-  document.getElementById("new-answer").value = "";
-  document.getElementById("new-explanation").value = "";
+      addChoice.hidden =
+        pickerPurpose !== "add" || currentCategoryId === null;
 
-  await loadData();
-}
+      if (currentCategoryId !== null) {
+        const category = allCategories.find(
+          c => c.id === currentCategoryId
+        );
 
-// 暗記モード開始
-function startStudy(cards) {
-  studyCards = [...cards];
-  studyIndex = 0;
+        document.getElementById("selected-category-name").textContent =
+          "選択中：" + (category ? category.name : "");
 
-  document.getElementById("study-panel").hidden = false;
-  document.getElementById("study-panel").scrollIntoView({
-    behavior: "smooth"
-  });
+        if (pickerPurpose === "study") {
+          const count = allCards.filter(
+            card => card.category_id === currentCategoryId
+          ).length;
 
-  showStudyQuestion();
-}
+          document.getElementById("study-card-count").textContent =
+            `${count} 問の問題があります。`;
 
-// 問題を表示
-function showStudyQuestion() {
-  const card = studyCards[studyIndex];
+          document.querySelector("#study-choice button").disabled =
+            count === 0;
+        }
+      }
+    }
 
-  document.getElementById("study-count").textContent =
-    `問題 ${studyIndex + 1} / ${studyCards.length}`;
+    // 問題追加画面へ
+    function showAddForm() {
+      const category = allCategories.find(
+        c => c.id === currentCategoryId
+      );
 
-  document.getElementById("study-question").textContent =
-    card.question;
+      document.getElementById("add-category-name").textContent =
+        "登録先：" + (category ? category.name : "");
 
-  const answer = document.getElementById("study-answer");
-  answer.textContent = card.answer +
-    (card.explanation ? "\n\n解説：" + card.explanation : "");
-  answer.style.display = "none";
+      document.getElementById("add-message").textContent = "";
 
-  document.getElementById("reveal-button").hidden = false;
-  document.getElementById("study-rating").hidden = true;
-}
+      showScreen("add-screen");
+    }
 
-function revealAnswer() {
-  document.getElementById("study-answer").style.display = "block";
-  document.getElementById("reveal-button").hidden = true;
-  document.getElementById("study-rating").hidden = false;
-}
+    // カテゴリ選択画面に戻る
+    function backToCategoryPicker() {
+      showScreen("category-screen");
+      showCategoryPicker();
+    }
 
-function rateAnswer(result) {
-  console.log("今回の回答：" + result);
-  studyIndex++;
+    // 問題を登録
+    async function addCard() {
+      const question =
+        document.getElementById("new-question").value.trim();
 
-  if (studyIndex >= studyCards.length) {
-    alert("全問終了！おつかれさま！");
-    endStudy();
-    return;
-  }
+      const answer =
+        document.getElementById("new-answer").value.trim();
 
-  showStudyQuestion();
-}
+      const explanation =
+        document.getElementById("new-explanation").value.trim();
 
-function endStudy() {
-  document.getElementById("study-panel").hidden = true;
-  document.getElementById("cards").scrollIntoView({
-    behavior: "smooth"
-  });
-}
+      const message =
+        document.getElementById("add-message");
 
+      const button =
+        document.getElementById("add-button");
 
-// 検索
-document.getElementById("search")
-  .addEventListener("input", showCards);
+      if (!currentCategoryId) {
+        message.textContent =
+          "登録するカテゴリを選択してください。";
+        return;
+      }
 
-// 起動
-loadData();
+      if (!question || !answer) {
+        message.textContent =
+          "問題文と答えを入力してください。";
+        return;
+      }
+
+      button.disabled = true;
+      message.textContent = "登録中...";
+
+      try {
+        const { error } = await client.from("cards").insert({
+          category_id: currentCategoryId,
+          question: question,
+          answer: answer,
+          explanation: explanation || null
+        });
+
+        if (error) throw error;
+
+        message.textContent = "登録できました！";
+
+        document.getElementById("new-question").value = "";
+        document.getElementById("new-answer").value = "";
+        document.getElementById("new-explanation").value = "";
+
+        await loadData();
+
+      } catch (error) {
+        message.textContent =
+          "登録エラー：" + error.message;
+
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    // 選択したカテゴリの暗記を開始
+    function beginStudyFromCategory() {
+      const cards = allCards.filter(
+        card => card.category_id === currentCategoryId
+      );
+
+      if (cards.length === 0) return;
+
+      startStudy(cards);
+    }
+
+    // 暗記モード開始
+    function startStudy(cards) {
+      studyCards = [...cards];
+      studyIndex = 0;
+
+      showScreen("study-screen");
+      showStudyQuestion();
+    }
+
+    // 問題を表示
+    function showStudyQuestion() {
+      const card = studyCards[studyIndex];
+
+      document.getElementById("study-count").textContent =
+        `問題 ${studyIndex + 1} / ${studyCards.length}`;
+
+      document.getElementById("study-question").textContent =
+        card.question;
+
+      const answer = document.getElementById("study-answer");
+
+      answer.textContent = card.answer +
+        (card.explanation
+          ? "\n\n解説：" + card.explanation
+          : "");
+
+      answer.style.display = "none";
+
+      document.getElementById("reveal-button").hidden = false;
+      document.getElementById("study-rating").hidden = true;
+    }
+
+    // 答えを見る
+    function revealAnswer() {
+      document.getElementById("study-answer").style.display = "block";
+      document.getElementById("reveal-button").hidden = true;
+      document.getElementById("study-rating").hidden = false;
+    }
+
+    // 自己評価
+    function rateAnswer(result) {
+      console.log("今回の回答：" + result);
+
+      studyIndex++;
+
+      if (studyIndex >= studyCards.length) {
+        alert("全問終了！おつかれさま！");
+        endStudy();
+        return;
+      }
+
+      showStudyQuestion();
+    }
+
+    // 暗記終了
+    function endStudy() {
+      showScreen("category-screen");
+      showCategoryPicker();
+    }
+
+    // 問題一覧
+    function openProblemList() {
+      showScreen("list-screen");
+    }
+
+    // 起動
+    loadData();
 
   </script>
+
 </body>
 </html>
