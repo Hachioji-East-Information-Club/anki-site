@@ -670,6 +670,26 @@ const SUPABASE_KEY = "sb_publishable_6Kz4zQLc1UfvXq3SvL3GXw_WRKKVSwL";
     let studyCards = [];
     let studyIndex = 0;
 
+// 学習評価をブラウザに保存
+let studyRatings = {};
+
+try {
+  studyRatings = JSON.parse(
+    localStorage.getItem("ankiStudyRatings") || "{}"
+  );
+} catch (error) {
+  studyRatings = {};
+}
+
+// 評価を保存する
+function saveStudyRating(cardId, result) {
+  studyRatings[cardId] = result;
+
+  localStorage.setItem(
+    "ankiStudyRatings",
+    JSON.stringify(studyRatings)
+  );
+}
     const screens = [
       "home-screen",
       "category-screen",
@@ -1015,26 +1035,7 @@ const SUPABASE_KEY = "sb_publishable_6Kz4zQLc1UfvXq3SvL3GXw_WRKKVSwL";
     function startStudy(cards) {
       studyCards = [...cards];
       studyIndex = 0;
-// 学習評価をブラウザに保存
-let studyRatings = {};
 
-try {
-  studyRatings = JSON.parse(
-    localStorage.getItem("ankiStudyRatings") || "{}"
-  );
-} catch (error) {
-  studyRatings = {};
-}
-
-// 評価を保存する
-function saveStudyRating(cardId, result) {
-  studyRatings[cardId] = result;
-
-  localStorage.setItem(
-    "ankiStudyRatings",
-    JSON.stringify(studyRatings)
-  );
-}
       showScreen("study-screen");
       showStudyQuestion();
     }
