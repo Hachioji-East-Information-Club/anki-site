@@ -90,102 +90,189 @@
     const SUPABASE_URL = "https://vjfsbjljreidtpywlblb.supabase.co";
     const SUPABASE_KEY = "sb_publishable_6Kz4zQLc1UfvXq3SvL3GXw_WRKKVSwL";
 
-    const client = supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+const client = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-    let allCards = [];
-    let allCategories = [];
+let allCards = [];
+let allCategories = [];
+let currentCategoryId = null;
 
-    async function loadData() {
-      const status = document.getElementById("status");
+// データ読み込み
+async function loadData() {
+  const status = document.getElementById("status");
 
-      try {
-        const [categoryResult, cardResult] = await Promise.all([
-          client.from("categories").select("id, name, parent_id"),
-          client.from("cards").select("id, category_id, question, answer, explanation")
-        ]);
+  try {
+    const [categoryResult, cardResult] = await Promise.all([
+      client.from("categories").select("id, name, parent_id"),
+      client.from("cards").select("id, category_id, question, answer, explanation")
+    ]);
 
-        if (categoryResult.error) throw categoryResult.error;
-        if (cardResult.error) throw cardResult.error;
+    if (categoryResult.error) throw categoryResult.error;
+    if (cardResult.error) throw cardResult.error;
 
-        allCategories = categoryResult.data;
-        allCards = cardResult.data;
+    allCategories = categoryResult.data;
+    allCards = cardResult.data;
 
-        showCategories();
-        showCards();
-        status.textContent = `${allCards.length} 件の問題を読み込みました。`;
-      } catch (error) {
-  console.error(error);
-  status.textContent =
-    "エラー：" + error.message;
+    showCategories();
+    showCards();
+
+    status.textContent = `${allCards.length} 件の問題を読み込みました。`;
+  } catch (error) {
+    console.error(error);
+    status.textContent = "エラー：" + error.message;
+  }
 }
-    }
 
-    function showCategories() {
-      const select = document.getElementById("category");
+// 子カテゴリを取得
+function getChildren(parentId) {
+  return allCategories.filter(category =>
+    category.parent_id === parentId
+  );
+}
 
-      allCategories.forEach(category => {
-        const option = document.createElement("option");
-        option.value = category.id;
-        option.textContent = category.name;
-        select.appendChild(option);
-      });
-    }
+// カテゴリ表示
+function showCategories() {
+  const area = document.getElementById("category-list");
+  const breadcrumb = document.getElementById("breadcrumb");
 
-    function showCards() {
-      const area = document.getElementById("cards");
-      const selectedCategory = document.getElementById("category").value;
-      const keyword = document.getElementById("search").value.toLowerCase();
+  area.replaceChildren();
+  breadcrumb.replaceChildren();
 
-      area.replaceChildren();
+  // 現在地を表示
+  const path = [];
+  let current = allCategories.find(c => c.id === currentCategoryId);
 
-      const filtered = allCards.filter(card => {
-        const categoryMatch =
-          !selectedCategory || card.category_id === selectedCategory;
-        const keywordMatch =
-          card.question.toLowerCase().includes(keyword);
-        return categoryMatch && keywordMatch;
-      });
+  while (current) {
+    path.unshift(current);
+    current = allCategories.find(c => c.id === current.parent_id);
+  }
 
-      if (filtered.length === 0) {
-        area.textContent = "まだ問題がありません。";
-        return;
-      }
+  const rootButton = document.createElement("button");
+  rootButton.textContent = "トップ";
+  rootButton.addEventListener("click", () => {
+    currentCategoryId = null;
+    showCategories();
+    showCards();
+  });
+  breadcrumb.appendChild(rootButton);
 
-      filtered.forEach(card => {
-        const box = document.createElement("article");
-        box.className = "card";
+  path.forEach(category => {
+    const separator = document.createTextNode(" / ");
+    const button = document.createElement("button");
+    button.textContent = category.name;
+    button.addEventListener("click", () => {
+      currentCategoryId = category.id;
+      showCategories();
+      showCards();
+    });
+    breadcrumb.append(separator, button);
+  });
 
-        const question = document.createElement("div");
-        question.className = "question";
-        question.textContent = card.question;
+  // 一つ上に戻る
+  if (currentCategoryId !== null) {
+    const backButton = document.createElement("button");
+    backButton.textContent = "← 戻る";
+    backButton.addEventListener("click", () => {
+      const current = allCategories.find(
+        c => c.id === currentCategoryId
+      );
+      currentCategoryId = current ? current.parent_id : null;
+      showCategories();
+      showCards();
+    });
+    area.appendChild(backButton);
+  }
 
-        const answer = document.createElement("div");
-        answer.className = "answer";
-        answer.textContent = card.answer +
-          (card.explanation ? "\n\n解説：" + card.explanation : "");
+  // 現在の階層のカテゴリだけ表示
+  const children = getChildren(currentCategoryId);
 
-        const button = document.createElement("button");
-        button.textContent = "答えを見る";
-        button.addEventListener("click", () => {
-          const opening = answer.style.display !== "block";
-          answer.style.display = opening ? "block" : "none";
-          button.textContent = opening ? "答えを隠す" : "答えを見る";
-        });
+  if (children.length === 0) {
+    const message = document.createElement("p");
+    message.className = "muted";
+    message.textContent = "この階層にカテゴリはありません。";
+    area.appendChild(message);
+    return;
+  }
 
-        box.append(question, button, answer);
-        area.appendChild(box);
-      });
-    }
+  children.forEach(category => {
+    const button = document.createElement("button");
+    button.textContent = "📁 " + category.name + "  ›";
+    button.style.display = "block";
+    button.style.width = "100%";
+    button.style.textAlign = "left";
+    button.style.marginTop = "10px";
 
-    document.getElementById("category")
-      .addEventListener("change", showCards);
-    document.getElementById("search")
-      .addEventListener("input", showCards);
+    button.addEventListener("click", () => {
+      currentCategoryId = category.id;
+      showCategories();
+      showCards();
+    });
 
-    loadData();
+    area.appendChild(button);
+  });
+}
+
+// 問題表示
+function showCards() {
+  const area = document.getElementById("cards");
+  const keyword = document.getElementById("search").value.toLowerCase();
+
+  area.replaceChildren();
+
+  const filtered = allCards.filter(card => {
+    const categoryMatch =
+      card.category_id === currentCategoryId;
+
+    const keywordMatch =
+      card.question.toLowerCase().includes(keyword);
+
+    return categoryMatch && keywordMatch;
+  });
+
+  if (filtered.length === 0) {
+    const message = document.createElement("p");
+    message.className = "muted";
+    message.textContent = "このカテゴリにはまだ問題がありません。";
+    area.appendChild(message);
+    return;
+  }
+
+  filtered.forEach(card => {
+    const box = document.createElement("article");
+    box.className = "card";
+
+    const question = document.createElement("div");
+    question.className = "question";
+    question.textContent = card.question;
+
+    const answer = document.createElement("div");
+    answer.className = "answer";
+    answer.textContent = card.answer +
+      (card.explanation ? "\n\n解説：" + card.explanation : "");
+
+    const button = document.createElement("button");
+    button.textContent = "答えを見る";
+
+    button.addEventListener("click", () => {
+      const opening = answer.style.display !== "block";
+      answer.style.display = opening ? "block" : "none";
+      button.textContent = opening ? "答えを隠す" : "答えを見る";
+    });
+
+    box.append(question, button, answer);
+    area.appendChild(box);
+  });
+}
+
+// 検索
+document.getElementById("search")
+  .addEventListener("input", showCards);
+
+// 起動
+loadData();
+
   </script>
 </body>
 </html>
