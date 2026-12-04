@@ -1052,7 +1052,10 @@ function saveStudyRating(cardId, result) {
 
    // 自己評価
 function rateAnswer(result) {
-  console.log("今回の回答：" + result);
+  const card = studyCards[studyIndex];
+
+  // 今の問題の評価を保存
+  saveStudyRating(card.id, result);
 
   studyIndex++;
 
@@ -1063,7 +1066,6 @@ function rateAnswer(result) {
 
   showStudyQuestion();
 }
-
 // 暗記終了画面を表示
 function showFinishScreen() {
   document.getElementById("study-count").hidden = true;
