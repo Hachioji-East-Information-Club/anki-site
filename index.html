@@ -617,7 +617,22 @@
           </button>
         </div>
 
+            </div>
+
+      <!-- ★ここから終了画面 -->
+      <div id="study-finish" hidden>
+        <div style="text-align:center;padding:30px 10px 20px">
+          <div style="font-size:55px">🎉</div>
+          <h2 style="font-size:27px;color:#239b79">暗記終了！</h2>
+          <p style="font-size:17px;font-weight:700">おつかれさまでした！</p>
+          <p class="muted" id="finish-count"></p>
+        </div>
+
+        <button class="full" onclick="restartStudy()">↻ もう一回</button>
+        <button class="full green-button" onclick="goHome()">⌂ ホームへ戻る</button>
       </div>
+      <!-- ★ここまで終了画面 -->
+
     </section>
 
   </main>
@@ -976,6 +991,7 @@ const SUPABASE_KEY = "sb_publishable_6Kz4zQLc1UfvXq3SvL3GXw_WRKKVSwL";
     // 問題を表示
     function showStudyQuestion() {
       const card = studyCards[studyIndex];
+      document.getElementById("study-finish").hidden = true;
 
       document.getElementById("study-count").textContent =
         `問題 ${studyIndex + 1} / ${studyCards.length}`;
@@ -1003,26 +1019,52 @@ const SUPABASE_KEY = "sb_publishable_6Kz4zQLc1UfvXq3SvL3GXw_WRKKVSwL";
       document.getElementById("study-rating").hidden = false;
     }
 
-    // 自己評価
-    function rateAnswer(result) {
-      console.log("今回の回答：" + result);
+   // 自己評価
+function rateAnswer(result) {
+  console.log("今回の回答：" + result);
 
-      studyIndex++;
+  studyIndex++;
 
-      if (studyIndex >= studyCards.length) {
-        alert("全問終了！おつかれさま！");
-        endStudy();
-        return;
-      }
+  if (studyIndex >= studyCards.length) {
+    showFinishScreen();
+    return;
+  }
 
-      showStudyQuestion();
-    }
+  showStudyQuestion();
+}
 
-    // 暗記終了
-    function endStudy() {
-      showScreen("category-screen");
-      showCategoryPicker();
-    }
+// 暗記終了画面を表示
+function showFinishScreen() {
+  document.getElementById("study-count").hidden = true;
+  document.getElementById("study-question").hidden = true;
+  document.getElementById("study-answer").hidden = true;
+  document.getElementById("reveal-button").hidden = true;
+  document.getElementById("study-rating").hidden = true;
+
+  document.getElementById("finish-count").textContent =
+    `${studyCards.length}問の暗記が完了しました！`;
+
+  document.getElementById("study-finish").hidden = false;
+}
+
+// もう一回
+function restartStudy() {
+  document.getElementById("study-count").hidden = false;
+  document.getElementById("study-question").hidden = false;
+
+  studyIndex = 0;
+  showStudyQuestion();
+}
+
+// 暗記を終了
+function endStudy() {
+  document.getElementById("study-count").hidden = false;
+  document.getElementById("study-question").hidden = false;
+  document.getElementById("study-answer").hidden = false;
+  document.getElementById("study-finish").hidden = true;
+
+  goHome();
+}
 
    // 問題一覧で現在開いているカテゴリ
 let listCategoryId = null;
