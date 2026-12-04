@@ -980,16 +980,36 @@ const SUPABASE_KEY = "sb_publishable_6Kz4zQLc1UfvXq3SvL3GXw_WRKKVSwL";
       }
     }
 
-    // 選択したカテゴリの暗記を開始
-    function beginStudyFromCategory() {
-      const cards = allCards.filter(
-        card => card.category_id === currentCategoryId
-      );
+ function beginStudyFromCategory(mode = "all") {
+  const categoryCards = allCards.filter(
+    card => card.category_id === currentCategoryId
+  );
 
-      if (cards.length === 0) return;
+  let cards = categoryCards;
 
-      startStudy(cards);
-    }
+  // わかんないだけ
+  if (mode === "again") {
+    cards = categoryCards.filter(
+      card => studyRatings[card.id] === "わかんない"
+    );
+  }
+
+  // わかんない＋不安
+  else if (mode === "review") {
+    cards = categoryCards.filter(
+      card =>
+        studyRatings[card.id] === "わかんない" ||
+        studyRatings[card.id] === "不安"
+    );
+  }
+
+  if (cards.length === 0) {
+    alert("この出題範囲に該当する問題はありません。まず「全部」で暗記してみてね！");
+    return;
+  }
+
+  startStudy(cards);
+}
 
     // 暗記モード開始
     function startStudy(cards) {
