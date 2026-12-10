@@ -827,28 +827,6 @@ function saveStudyRating(cardId, result) {
         breadcrumb.append(separator, button);
       });
 
-      // 一つ上に戻る
-      if (currentCategoryId !== null) {
-        const backButton = document.createElement("button");
-
-        backButton.className = "secondary";
-        backButton.textContent = "← ひとつ上に戻る";
-
-        backButton.addEventListener("click", () => {
-          const selected = allCategories.find(
-            c => c.id === currentCategoryId
-          );
-
-          currentCategoryId = selected
-            ? selected.parent_id
-            : null;
-
-          showCategoryPicker();
-        });
-
-        area.appendChild(backButton);
-      }
-
       // 子カテゴリを表示
       const children = getChildren(currentCategoryId);
 
