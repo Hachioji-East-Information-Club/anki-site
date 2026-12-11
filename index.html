@@ -597,6 +597,18 @@
   <div id="list-content"></div>
 
 </section>
+    <!-- 学習記録画面 -->
+<section id="records-screen" class="panel" hidden>
+  <button class="secondary back-button" onclick="goHome()">
+    ← ホームに戻る
+  </button>
+
+  <span class="section-kicker">学習記録</span>
+  <h2 class="screen-title">学習記録</h2>
+
+  <div id="records-summary"></div>
+  <div id="records-categories"></div>
+</section>
     <!-- 暗記モード画面 -->
     <section id="study-screen" class="panel" hidden>
 
@@ -698,14 +710,14 @@ function saveStudyRating(cardId, result) {
     JSON.stringify(studyRatings)
   );
 }
-    const screens = [
-      "home-screen",
-      "category-screen",
-      "add-screen",
-      "list-screen",
-      "study-screen"
-    ];
-
+   const screens = [
+  "home-screen",
+  "category-screen",
+  "add-screen",
+  "list-screen",
+  "records-screen",
+  "study-screen"
+];
     // 画面切り替え
     function showScreen(screenId) {
       screens.forEach(id => {
