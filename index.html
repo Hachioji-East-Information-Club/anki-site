@@ -710,6 +710,103 @@ function saveStudyRating(cardId, result) {
     JSON.stringify(studyRatings)
   );
 }
+    function openStudyRecords() {
+  showScreen("records-screen");
+  renderStudyRecords();
+}
+
+function renderStudyRecords() {
+  const summary = document.getElementById("records-summary");
+  const categories = document.getElementById("records-categories");
+
+  const counts = {
+    "ばっちり": 0,
+    "不安": 0,
+    "わかんない": 0
+  };
+
+  const categoryCounts = {};
+
+  allCards.forEach(card => {
+    const rating = studyRatings[card.id];
+
+    if (!rating || counts[rating] === undefined) return;
+
+    counts[rating]++;
+
+    const category = allCategories.find(
+      c => c.id === card.category_id
+    );
+
+    const categoryName = category
+      ? getCategoryPath(card.category_id)
+      : "カテゴリ不明";
+
+    if (!categoryCounts[categoryName]) {
+      categoryCounts[categoryName] = {
+        "ばっちり": 0,
+        "不安": 0,
+        "わかんない": 0
+      };
+    }
+
+    categoryCounts[categoryName][rating]++;
+  });
+
+  summary.replaceChildren();
+
+  const total = counts["ばっちり"]
+    + counts["不安"]
+    + counts["わかんない"];
+
+  const heading = document.createElement("h3");
+  heading.textContent = "評価別の問題数";
+  summary.appendChild(heading);
+
+  const totalText = document.createElement("p");
+  totalText.textContent = `評価済み：${total}問`;
+  summary.appendChild(totalText);
+
+  Object.entries(counts).forEach(([rating, count]) => {
+    const item = document.createElement("p");
+    item.textContent = `${rating}：${count}問`;
+    summary.appendChild(item);
+  });
+
+  categories.replaceChildren();
+
+  const categoryHeading = document.createElement("h3");
+  categoryHeading.textContent = "カテゴリ別の記録";
+  categories.appendChild(categoryHeading);
+
+  const names = Object.keys(categoryCounts);
+
+  if (names.length === 0) {
+    const empty = document.createElement("p");
+    empty.textContent = "まだ学習記録がありません。";
+    categories.appendChild(empty);
+    return;
+  }
+
+  names.forEach(name => {
+    const box = document.createElement("div");
+    box.className = "record-category";
+
+    const title = document.createElement("h4");
+    title.textContent = name;
+    box.appendChild(title);
+
+    Object.entries(categoryCounts[name]).forEach(
+      ([rating, count]) => {
+        const item = document.createElement("p");
+        item.textContent = `${rating}：${count}問`;
+        box.appendChild(item);
+      }
+    );
+
+    categories.appendChild(box);
+  });
+}
    const screens = [
   "home-screen",
   "category-screen",
