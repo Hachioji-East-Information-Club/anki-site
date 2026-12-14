@@ -1142,21 +1142,35 @@ chartSettings.forEach(item => {
       const studyChoice = document.getElementById("study-choice");
       const addChoice = document.getElementById("add-choice");
 
-      choice.hidden = currentCategoryId === null;
+     choice.hidden = currentCategoryId === null;
 
-      studyChoice.hidden =
-        pickerPurpose !== "study" || currentCategoryId === null;
+const hasChildren =
+  currentCategoryId !== null &&
+  getChildren(currentCategoryId).length > 0;
 
-      addChoice.hidden =
-        pickerPurpose !== "add" || currentCategoryId === null;
+studyChoice.hidden =
+  pickerPurpose !== "study" || currentCategoryId === null;
 
+addChoice.hidden =
+  pickerPurpose !== "add" ||
+  currentCategoryId === null ||
+  hasChildren;
       if (currentCategoryId !== null) {
         const category = allCategories.find(
           c => c.id === currentCategoryId
         );
 
-        document.getElementById("selected-category-name").textContent =
-          "選択中：" + (category ? category.name : "");
+    const selectedName =
+  document.getElementById("selected-category-name");
+
+if (pickerPurpose === "add" && hasChildren) {
+  selectedName.textContent =
+    "「" + category.name +
+    "」は親カテゴリです。下のカテゴリを選択してください。";
+} else {
+  selectedName.textContent =
+    "選択中：" + (category ? category.name : "");
+}
 
         if (pickerPurpose === "study") {
           const count = allCards.filter(
@@ -1214,6 +1228,11 @@ chartSettings.forEach(item => {
           "登録するカテゴリを選択してください。";
         return;
       }
+      if (getChildren(currentCategoryId).length > 0) {
+  message.textContent =
+    "親カテゴリには登録できません。最下層のカテゴリを選択してください。";
+  return;
+}
 
       if (!question || !answer) {
         message.textContent =
