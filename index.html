@@ -465,6 +465,51 @@
   font-size: 14px;
   font-weight: 600;
 }
+    /* 学習記録グラフ */
+#records-chart {
+  margin-top: 28px;
+}
+
+#records-chart h3 {
+  margin-bottom: 18px;
+}
+
+.record-chart-item {
+  margin: 18px 0;
+}
+
+.record-chart-label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 7px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.record-chart-track {
+  height: 14px;
+  background: #edf0f6;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.record-chart-bar {
+  height: 100%;
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+.record-chart-perfect {
+  background: #48b99a;
+}
+
+.record-chart-unsure {
+  background: #e8b653;
+}
+
+.record-chart-again {
+  background: #df7777;
+}
   </style>
 </head>
 
@@ -658,8 +703,11 @@
   <span class="section-kicker">学習記録</span>
   <h2 class="screen-title">学習記録</h2>
 
-  <div id="records-summary"></div>
-  <div id="records-categories"></div>
+<div id="records-summary"></div>
+
+<div id="records-chart"></div>
+
+<div id="records-categories"></div>
 </section>
     <!-- 暗記モード画面 -->
     <section id="study-screen" class="panel" hidden>
@@ -769,7 +817,8 @@ function saveStudyRating(cardId, result) {
 
 function renderStudyRecords() {
   const summary = document.getElementById("records-summary");
-  const categories = document.getElementById("records-categories");
+const chart = document.getElementById("records-chart");
+const categories = document.getElementById("records-categories");
 
   const counts = {
     "ばっちり": 0,
@@ -824,6 +873,61 @@ function renderStudyRecords() {
     item.textContent = `${rating}：${count}問`;
     summary.appendChild(item);
   });
+  // 評価の割合グラフ
+chart.replaceChildren();
+
+const chartHeading = document.createElement("h3");
+chartHeading.textContent = "評価の割合";
+chart.appendChild(chartHeading);
+
+const chartSettings = [
+  {
+    name: "ばっちり",
+    count: counts["ばっちり"],
+    className: "record-chart-perfect"
+  },
+  {
+    name: "不安",
+    count: counts["不安"],
+    className: "record-chart-unsure"
+  },
+  {
+    name: "わかんない",
+    count: counts["わかんない"],
+    className: "record-chart-again"
+  }
+];
+
+chartSettings.forEach(item => {
+  const percentage = total === 0
+    ? 0
+    : Math.round(item.count / total * 100);
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "record-chart-item";
+
+  const label = document.createElement("div");
+  label.className = "record-chart-label";
+
+  const name = document.createElement("span");
+  name.textContent = item.name;
+
+  const value = document.createElement("span");
+  value.textContent = `${percentage}%（${item.count}問）`;
+
+  label.append(name, value);
+
+  const track = document.createElement("div");
+  track.className = "record-chart-track";
+
+  const bar = document.createElement("div");
+  bar.className = `record-chart-bar ${item.className}`;
+  bar.style.width = `${percentage}%`;
+
+  track.appendChild(bar);
+  wrapper.append(label, track);
+  chart.appendChild(wrapper);
+});
 
   categories.replaceChildren();
 
